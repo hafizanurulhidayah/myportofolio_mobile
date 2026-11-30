@@ -1,3 +1,5 @@
+[![CI](https://github.com/hafizanurulhidayah/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/hafizanurulhidayah/myportofolio_mobile/actions/workflows/main.yaml)
+
 # MyPortfolio Mobile
 
 Name : Hafiza Nurul Hidayah 
