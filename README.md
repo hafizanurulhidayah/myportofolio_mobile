@@ -81,6 +81,9 @@ Dokumentasi ini mencakup proses eksplorasi ide, implementasi kode, debugging, hi
 Link AI Chat Tugas 8: https://chatgpt.com/share/6b02ea65-ee8c-83ec-9304-798a4bf9a57f
 Dokumentasi ini mencakup proses eksplorasi ide, implementasi kode, debugging, hingga pengembangan fitur tambahan.
 
+Link AI Chat Tugas 9 : https://chatgpt.com/share/6b0d2d31-19c8-83ec-8683-8ce089ca56ed
+Dokumentasi ini mencakup proses eksplorasi ide, implementasi kode, debugging, penjelasan teori dan kode, implementasi CICD, hingga pengembangan fitur tambahan.
+
 Sebagai bentuk pengembangan kreativitas dalam pengerjaan Tugas 7, saya menambahkan fitur My Profile / About Me pada aplikasi MyPortfolio Mobile. Penambahan fitur ini diharapkan dapat membuat aplikasi portofolio tidak hanya berfungsi sebagai tempat menampilkan informasi dasar, tetapi juga menjadi media untuk memperkenalkan diri dengan cara yang lebih menarik dan personal.
 
 Sebagai bentuk pengembangan tampilan pada Tugas 8, saya melakukan penyesuaian pada susunan card menu di homepage. Sebelumnya, card ditampilkan dalam tiga kolom. Saya mengubahnya menjadi layout dua kolom dengan susunan 2 × 2 untuk empat menu utama, yaitu Lihat Projects, Tambah Projects, Lihat Experience, dan Tambah Experience.
@@ -237,3 +240,5 @@ Kombinasi Scaffold, AppBar, dan Drawer menjaga struktur dan akses navigasi tetap
 Susunan Form + Column dipilih agar alur input dan tombol Simpan rapi dan mudah dijangkau. Widget pengatur jarak (Padding, SizedBox) mencegah elemen saling berdempetan, sedangkan SingleChildScrollView menjaga semua input dan tombol tetap bisa di-scroll saat layar sempit atau keyboard muncul.
 
 Saat tombol Simpan ditekan, GlobalKey<FormState> mengakses state form untuk memanggil validate(), yang menjalankan fungsi validator pada tiap field. Misalnya, input kosong atau hanya spasi ("   ") akan ditolak. Jenis input atau tipe keyboard saja tidak cukup karena hanya mempermudah cara mengetik dan tidak memvalidasi aturan isi data (seperti wajib isi, panjang minimal, atau urutan tanggal).
+
+### Tugas 9
