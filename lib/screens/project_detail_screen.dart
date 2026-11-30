@@ -55,13 +55,21 @@ class ProjectDetailScreen extends StatelessWidget {
             Text(project.description),
 
             const SizedBox(height: 16),
-
             const Text(
-              'Tech Stack',
+              'Role',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(project.techStack),
+            Text(project.role),
+
+            const SizedBox(height: 16),
+
+            const Text(
+              'Category',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(project.category),
 
             const SizedBox(height: 16),
 

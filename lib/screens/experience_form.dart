@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 
 class ExperienceFormPage extends StatefulWidget {
@@ -20,6 +20,18 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
   String? _startDateError;
   String? _endDateError;
+
+  String _selectedCategory = 'full-time';
+  bool _isOngoing = false;
+
+  final Map<String, String> _categories = {
+    'internship': 'Internship',
+    'research': 'Research',
+    'volunteer': 'Volunteer',
+    'part-time': 'Part-Time',
+    'full-time': 'Full-Time',
+    'freelance': 'Freelance',
+  };
 
   Future<void> _selectDate(bool isStartDate) async {
     final DateTime? picked = await showDatePicker(
@@ -68,20 +80,32 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     final isFormValid = _formKey.currentState!.validate();
 
     setState(() {
-      _startDateError = _startDate == null ? 'Start Date wajib dipilih!' : null;
+      _startDateError =
+          _startDate == null ? 'Start Date wajib dipilih!' : null;
 
-      _endDateError = _endDate == null ? 'End Date wajib dipilih!' : null;
+      if (!_isOngoing && _endDate == null) {
+        _endDateError = 'End Date wajib dipilih!';
+      } else {
+        _endDateError = null;
+      }
 
-      if (_startDate != null &&
+      if (!_isOngoing &&
+          _startDate != null &&
           _endDate != null &&
           _endDate!.isBefore(_startDate!)) {
         _endDateError = 'End Date tidak boleh sebelum Start Date!';
       }
     });
 
-    if (!isFormValid || _startDateError != null || _endDateError != null) {
+    if (!isFormValid ||
+        _startDateError != null ||
+        _endDateError != null) {
       return;
     }
+
+    // title di Django akan menggabungkan Position dan Organization.
+    final title =
+        '${_positionController.text.trim()} — ${_organizationController.text.trim()}';
 
     showDialog(
       context: context,
@@ -93,15 +117,17 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Position: ${_positionController.text.trim()}'),
+                Text('Title: $title'),
                 const SizedBox(height: 8),
-                Text('Organization: ${_organizationController.text.trim()}'),
+                Text('Category: ${_categories[_selectedCategory]}'),
                 const SizedBox(height: 8),
                 Text('Description: ${_descriptionController.text.trim()}'),
                 const SizedBox(height: 8),
                 Text('Start Date: ${_formatDate(_startDate!)}'),
                 const SizedBox(height: 8),
-                Text('End Date: ${_formatDate(_endDate!)}'),
+                Text(
+                  'End Date: ${_isOngoing ? "Still Ongoing" : _formatDate(_endDate!)}',
+                ),
               ],
             ),
           ),
@@ -122,6 +148,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   _endDate = null;
                   _startDateError = null;
                   _endDateError = null;
+                  _selectedCategory = 'full-time';
+                  _isOngoing = false;
                 });
               },
             ),
@@ -147,9 +175,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         backgroundColor: const Color(0xFFF35F9B),
         foregroundColor: Colors.white,
       ),
-
       drawer: const LeftDrawer(),
-
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -187,6 +213,34 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     ),
                   ),
                   validator: _validateRequired,
+                ),
+              ),
+
+              // Category
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedCategory,
+                  decoration: InputDecoration(
+                    labelText: 'Category',
+                    prefixIcon: const Icon(Icons.category_outlined),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0),
+                    ),
+                  ),
+                  items: _categories.entries.map((entry) {
+                    return DropdownMenuItem<String>(
+                      value: entry.key,
+                      child: Text(entry.value),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedCategory = value;
+                      });
+                    }
+                  },
                 ),
               ),
 
@@ -239,6 +293,30 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
+              // Still Ongoing
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Still Ongoing'),
+                  subtitle: const Text(
+                    'Centang jika pengalaman ini masih berlangsung.',
+                  ),
+                  value: _isOngoing,
+                  activeColor: const Color(0xFFF35F9B),
+                  onChanged: (value) {
+                    setState(() {
+                      _isOngoing = value ?? false;
+
+                      if (_isOngoing) {
+                        _endDate = null;
+                        _endDateError = null;
+                      }
+                    });
+                  },
+                ),
+              ),
+
               // End Date
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -246,12 +324,15 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     OutlinedButton.icon(
-                      onPressed: () => _selectDate(false),
+                      onPressed:
+                          _isOngoing ? null : () => _selectDate(false),
                       icon: const Icon(Icons.calendar_today),
                       label: Text(
-                        _endDate == null
-                            ? 'Select End Date'
-                            : 'End Date: ${_formatDate(_endDate!)}',
+                        _isOngoing
+                            ? 'End Date: Still Ongoing'
+                            : _endDate == null
+                                ? 'Select End Date'
+                                : 'End Date: ${_formatDate(_endDate!)}',
                       ),
                     ),
                     if (_endDateError != null)

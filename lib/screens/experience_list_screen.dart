@@ -1,33 +1,32 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/project.dart';
+import '../models/experience.dart';
 import '../services/api_client.dart';
 import '../widgets/left_drawer.dart';
-import 'project_detail_screen.dart';
+import 'experience_detail_screen.dart';
 
-class ProjectListScreen extends StatefulWidget {
-  const ProjectListScreen({super.key});
+class ExperienceListScreen extends StatefulWidget {
+  const ExperienceListScreen({super.key});
 
   @override
-  State<ProjectListScreen> createState() => _ProjectListScreenState();
+  State<ExperienceListScreen> createState() => _ExperienceListScreenState();
 }
 
-class _ProjectListScreenState extends State<ProjectListScreen> {
-  late Future<List<Project>> _projectsFuture;
+class _ExperienceListScreenState extends State<ExperienceListScreen> {
+  late Future<List<Experience>> _experiencesFuture;
 
   @override
   void initState() {
     super.initState();
-    _projectsFuture = context.read<ApiClient>().getProjects();
+    _experiencesFuture = context.read<ApiClient>().getExperiences();
   }
 
   Future<void> _reload() async {
-    final future = context.read<ApiClient>().getProjects();
+    final future = context.read<ApiClient>().getExperiences();
 
     setState(() {
-      _projectsFuture = future;
+      _experiencesFuture = future;
     });
 
     try {
@@ -40,17 +39,13 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Achievements: Projects'),
-      ),
+      appBar: AppBar(title: const Text('Achievements: Experience')),
       drawer: const LeftDrawer(),
-      body: FutureBuilder<List<Project>>(
-        future: _projectsFuture,
+      body: FutureBuilder<List<Experience>>(
+        future: _experiencesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -61,7 +56,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Failed to load projects: ${snapshot.error}',
+                      'Failed to load experiences: ${snapshot.error}',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -76,9 +71,9 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             );
           }
 
-          final projects = snapshot.data ?? const <Project>[];
+          final experiences = snapshot.data ?? const <Experience>[];
 
-          if (projects.isEmpty) {
+          if (experiences.isEmpty) {
             return RefreshIndicator(
               onRefresh: _reload,
               child: ListView(
@@ -86,9 +81,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 children: const [
                   SizedBox(
                     height: 300,
-                    child: Center(
-                      child: Text('No projects found.'),
-                    ),
+                    child: Center(child: Text('No experiences found.')),
                   ),
                 ],
               ),
@@ -99,9 +92,9 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             onRefresh: _reload,
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: projects.length,
+              itemCount: experiences.length,
               itemBuilder: (context, index) {
-                final project = projects[index];
+                final experience = experiences[index];
 
                 return Card(
                   margin: const EdgeInsets.symmetric(
@@ -109,13 +102,18 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                     vertical: 8,
                   ),
                   child: ListTile(
-                    title: Text(project.title),
+                    title: Text(experience.title),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(project.techStack),
+                        Text(experience.category),
                         const SizedBox(height: 4),
-                        Text(project.description),
+                        Text(experience.description),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${experience.startedAt.year} - '
+                          '${experience.isOngoing ? 'Present' : experience.endedAt?.year ?? '-'}',
+                        ),
                       ],
                     ),
                     isThreeLine: true,
@@ -124,9 +122,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ProjectDetailScreen(
-                            project: project,
-                          ),
+                          builder: (context) =>
+                              ExperienceDetailScreen(experience: experience),
                         ),
                       );
                     },

@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'package:myportofolio_mobile/screens/menu.dart';
@@ -29,6 +30,16 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'MyPortfolio',
         debugShowCheckedModeBanner: false,
+
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'),
+          Locale('id'),
+        ],
 
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
