@@ -6,6 +6,7 @@ on:
     branches: 
     - main
     - tutorial_10
+    - tugas_9
   pull_request:
 
 concurrency:

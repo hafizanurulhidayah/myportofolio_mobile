@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/models/project.dart';
 
 class ProjectFormPage extends StatefulWidget {
   const ProjectFormPage({super.key});
@@ -14,8 +20,11 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   String _projectName = "";
   String _description = "";
   String _category = "Web Development";
-  String _technologies = "";
+  String _role = "";
+  String _projectDate = "";
   String _projectLink = "";
+
+  bool _isLoading = false;
 
   final List<String> _categories = [
     'Web Development',
@@ -25,6 +34,100 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     'Other',
   ];
 
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    // Pastikan pengguna sudah login.
+    final allowed = await ensureLoggedIn(context);
+
+    if (!mounted || !allowed) return;
+
+    final authState = context.read<AuthState>();
+    final token = authState.token;
+
+    if (token == null) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final project = Project(
+        title: _projectName.trim(),
+        role: _role.trim(),
+        description: _description.trim(),
+        date: _projectDate.trim(),
+        category: _category,
+        projectUrl: _projectLink.trim(),
+      );
+
+      await context.read<ApiClient>().createProject(project, token: token);
+
+      if (!mounted) return;
+
+      await showDialog(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Proyek berhasil ditambahkan!'),
+            content: Text(
+              'Proyek "$_projectName" berhasil disimpan ke server.',
+            ),
+            actions: [
+              TextButton(
+                child: const Text('OK'),
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+              ),
+            ],
+          );
+        },
+      );
+
+      if (!mounted) return;
+
+      Navigator.pop(context, true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      if (e.statusCode == 401) {
+        // Hapus sesi lokal jika token sudah tidak valid.
+        try {
+          await authState.logout();
+        } catch (_) {
+          // Sesi tetap dihapus oleh AuthState.logout().
+        }
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi login berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        // Minta pengguna login kembali.
+        await ensureLoggedIn(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menyimpan proyek: ${e.message}')),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,18 +136,14 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         backgroundColor: const Color(0xFFF35F9B),
         foregroundColor: Colors.white,
       ),
-
-      // Drawer
       drawer: const LeftDrawer(),
-
-      // Form
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // === Project Name ===
+              // Project Name
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
@@ -55,12 +154,10 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5.0),
                     ),
                   ),
-                  onChanged: (String value) {
-                    setState(() {
-                      _projectName = value;
-                    });
+                  onChanged: (value) {
+                    _projectName = value;
                   },
-                  validator: (String? value) {
+                  validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return "Nama proyek tidak boleh kosong!";
                     }
@@ -69,7 +166,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 ),
               ),
 
-              // === Description ===
+              // Description
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
@@ -81,12 +178,10 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5.0),
                     ),
                   ),
-                  onChanged: (String value) {
-                    setState(() {
-                      _description = value;
-                    });
+                  onChanged: (value) {
+                    _description = value;
                   },
-                  validator: (String? value) {
+                  validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return "Deskripsi proyek tidak boleh kosong!";
                     }
@@ -95,7 +190,63 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 ),
               ),
 
-              // === Category ===
+              // Role
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: TextFormField(
+                  decoration: InputDecoration(
+                    hintText: "Contoh: Frontend Developer",
+                    labelText: "Peran dalam Proyek",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    _role = value;
+                  },
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Peran dalam proyek tidak boleh kosong!";
+                    }
+                    return null;
+                  },
+                ),
+              ),
+
+              // Date
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: TextFormField(
+                  decoration: InputDecoration(
+                    hintText: "YYYY-MM-DD",
+                    labelText: "Tanggal Proyek",
+                    helperText: "Contoh: 2026-11-29",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    _projectDate = value;
+                  },
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Tanggal proyek tidak boleh kosong!";
+                    }
+
+                    final date = DateTime.tryParse(value.trim());
+
+                    if (date == null ||
+                        date.toIso8601String().substring(0, 10) !=
+                            value.trim()) {
+                      return "Gunakan format YYYY-MM-DD!";
+                    }
+
+                    return null;
+                  },
+                ),
+              ),
+
+              // Category
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: DropdownButtonFormField<String>(
@@ -114,7 +265,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                         ),
                       )
                       .toList(),
-                  onChanged: (String? newValue) {
+                  onChanged: (newValue) {
                     if (newValue != null) {
                       setState(() {
                         _category = newValue;
@@ -124,26 +275,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 ),
               ),
 
-              // === Technologies ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Contoh: Flutter, Django, Figma",
-                    labelText: "Teknologi yang Digunakan",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  onChanged: (String value) {
-                    setState(() {
-                      _technologies = value;
-                    });
-                  },
-                ),
-              ),
-
-              // === Project Link ===
+              // Project Link
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
@@ -154,15 +286,13 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5.0),
                     ),
                   ),
-                  onChanged: (String value) {
-                    setState(() {
-                      _projectLink = value;
-                    });
+                  onChanged: (value) {
+                    _projectLink = value;
                   },
                 ),
               ),
 
-              // === Tombol Simpan ===
+              // Save Button
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
@@ -173,56 +303,13 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                         const Color(0xFFF35F9B),
                       ),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text('Proyek berhasil ditambahkan!'),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Nama Proyek: $_projectName'),
-                                    const SizedBox(height: 8),
-                                    Text('Deskripsi: $_description'),
-                                    const SizedBox(height: 8),
-                                    Text('Kategori: $_category'),
-                                    const SizedBox(height: 8),
-                                    Text('Teknologi: $_technologies'),
-                                    const SizedBox(height: 8),
-                                    Text('Tautan Proyek: $_projectLink'),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-
-                                    setState(() {
-                                      _projectName = "";
-                                      _description = "";
-                                      _category = "Web Development";
-                                      _technologies = "";
-                                      _projectLink = "";
-                                    });
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
+                    onPressed: _isLoading ? null : _submit,
+                    child: _isLoading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text(
+                            "Save",
+                            style: TextStyle(color: Colors.white),
+                          ),
                   ),
                 ),
               ),
