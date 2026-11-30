@@ -80,8 +80,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     final isFormValid = _formKey.currentState!.validate();
 
     setState(() {
-      _startDateError =
-          _startDate == null ? 'Start Date wajib dipilih!' : null;
+      _startDateError = _startDate == null ? 'Start Date wajib dipilih!' : null;
 
       if (!_isOngoing && _endDate == null) {
         _endDateError = 'End Date wajib dipilih!';
@@ -97,9 +96,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       }
     });
 
-    if (!isFormValid ||
-        _startDateError != null ||
-        _endDateError != null) {
+    if (!isFormValid || _startDateError != null || _endDateError != null) {
       return;
     }
 
@@ -324,15 +321,14 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     OutlinedButton.icon(
-                      onPressed:
-                          _isOngoing ? null : () => _selectDate(false),
+                      onPressed: _isOngoing ? null : () => _selectDate(false),
                       icon: const Icon(Icons.calendar_today),
                       label: Text(
                         _isOngoing
                             ? 'End Date: Still Ongoing'
                             : _endDate == null
-                                ? 'Select End Date'
-                                : 'End Date: ${_formatDate(_endDate!)}',
+                            ? 'Select End Date'
+                            : 'End Date: ${_formatDate(_endDate!)}',
                       ),
                     ),
                     if (_endDateError != null)

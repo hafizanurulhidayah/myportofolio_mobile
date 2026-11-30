@@ -45,7 +45,6 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     final authState = context.read<AuthState>();
     final token = authState.token;
 
-
     if (token == null) return;
 
     setState(() {

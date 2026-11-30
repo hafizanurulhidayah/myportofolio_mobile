@@ -51,9 +51,7 @@ class ApiClient {
       body: jsonEncode(project.toJson()),
     );
 
-
     _ensureSuccess(response);
-
 
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return Project.fromJson(decoded);
@@ -68,7 +66,6 @@ class ApiClient {
       },
       body: jsonEncode({'username': username, 'password': password}),
     );
-
 
     _ensureSuccess(response);
 

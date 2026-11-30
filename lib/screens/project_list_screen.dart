@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,17 +39,13 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Achievements: Projects'),
-      ),
+      appBar: AppBar(title: const Text('Achievements: Projects')),
       drawer: const LeftDrawer(),
       body: FutureBuilder<List<Project>>(
         future: _projectsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -86,9 +81,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 children: const [
                   SizedBox(
                     height: 300,
-                    child: Center(
-                      child: Text('No projects found.'),
-                    ),
+                    child: Center(child: Text('No projects found.')),
                   ),
                 ],
               ),
@@ -126,9 +119,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ProjectDetailScreen(
-                            project: project,
-                          ),
+                          builder: (context) =>
+                              ProjectDetailScreen(project: project),
                         ),
                       );
                     },

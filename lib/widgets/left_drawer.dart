@@ -75,32 +75,32 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
 
-            // View Project
-            ListTile(
-              leading: const Icon(Icons.folder_open),
-              title: const Text('View Project'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProjectListScreen(),
-                  ),
-                );
-              },
-            ),
+          // View Project
+          ListTile(
+            leading: const Icon(Icons.folder_open),
+            title: const Text('View Project'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProjectListScreen(),
+                ),
+              );
+            },
+          ),
           // View Experience
-            ListTile(
-              leading: const Icon(Icons.work_outline),
-              title: const Text('View Experience'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ExperienceListScreen(),
-                  ),
-                );
-              },
-            ),
+          ListTile(
+            leading: const Icon(Icons.work_outline),
+            title: const Text('View Experience'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ExperienceListScreen(),
+                ),
+              );
+            },
+          ),
 
           // Add Project (Protected)
           ListTile(
