@@ -242,3 +242,48 @@ Susunan Form + Column dipilih agar alur input dan tombol Simpan rapi dan mudah d
 Saat tombol Simpan ditekan, GlobalKey<FormState> mengakses state form untuk memanggil validate(), yang menjalankan fungsi validator pada tiap field. Misalnya, input kosong atau hanya spasi ("   ") akan ditolak. Jenis input atau tipe keyboard saja tidak cukup karena hanya mempermudah cara mengetik dan tidak memvalidasi aturan isi data (seperti wajib isi, panjang minimal, atau urutan tanggal).
 
 ### Tugas 9
+Pada Tugas 9, saya mengembangkan aplikasi MyPortfolio Mobile dengan mengintegrasikan sistem autentikasi antara aplikasi Flutter dan backend Django. Pengembangan ini dilakukan agar aplikasi dapat mengelola status login pengguna serta mengakses fitur aplikasi berdasarkan status autentikasi.
+
+Perubahan dan Fitur yang Ditambahkan : 
+
+1. Integrasi Autentikasi dengan Django
+Menghubungkan aplikasi Flutter dengan backend Django menggunakan API untuk proses autentikasi berbasis token. Pengelolaan komunikasi dengan backend dilakukan melalui ApiClient.
+
+2. State Management Menggunakan Provider
+Menggunakan package provider untuk mengelola status autentikasi pengguna secara terpusat melalui AuthState. Dengan demikian, perubahan status login dapat diketahui oleh bagian aplikasi lainnya.
+
+3. Halaman Login
+Menambahkan halaman login sebagai tempat pengguna memasukkan kredensial untuk melakukan autentikasi ke backend Django.
+
+4. Route Guard
+Menambahkan AuthGuard untuk mengatur akses halaman berdasarkan status autentikasi pengguna. Fitur ini membantu memastikan bahwa halaman yang memerlukan autentikasi hanya dapat diakses oleh pengguna yang sudah login.
+
+5. Fitur Logout
+Menambahkan fitur logout agar pengguna dapat mengakhiri sesi autentikasi dan kembali ke halaman login.
+
+Teknologi yang Digunakan :
+- Flutter & Dart – Pengembangan aplikasi mobile.
+- Django REST Framework – Backend API.
+- HTTP – Komunikasi antara aplikasi Flutter dan backend.
+- Provider – State management.
+- JSON Serializable – Membantu proses serialisasi dan deserialisasi data.
+
+Jawaban Pertanyaan Reflektif : 
+1. Penggunaan @JsonSerializable(fieldRename: FieldRename.snake) memberikan type-safety pada waktu kompilasi serta menjamin konsistensi pemetaan konvensi penamaan antara kode Dart (camelCase, seperti startDate dan endDate) dengan skema serializer Django REST Framework (snake_case, seperti start_date dan end_date). Sementara itu, @JsonKey(includeToJson: false) pada atribut id mencegah field id yang bernilai null saat pembuatan entri baru ikut terserialisasi ke dalam payload JSON POST.
+
+Contoh bug yang dicegah: Pada model Experience (sesuaikan dengan modelmu), jika mengirim Map<String, dynamic> mentah dari widget, kesalahan ketik nama key seperti 'startDate' alih-alih 'start_date' atau menyertakan 'id': null dalam body POST akan menyebabkan DRF mengembalikan respons 400 Bad Request (karena field wajib start_date dianggap hilang) atau menimbulkan inkonsistensi tipe data (misalnya mengirim tipe int pada field yang mengharapkan String) yang baru terdeteksi saat runtime.
+
+2. Inisialisasi Future di initState() terjadi agar Metode build() di Flutter dapat dipanggil berulang kali setiap kali terjadi perubahan UI (seperti animasi, kemunculan keyboard, atau pemanggilan setState()). Jika Future dibuat langsung di dalam build(), setiap rebuild akan memicu permintaan jaringan HTTP baru secara berulang (menyebabkan infinite loop atau flickering pada layar). Dengan menyimpannya sebagai variabel state di initState(), permintaan jaringan hanya dijalankan sekali saat widget pertama kali dibuat, dan hanya diulang secara eksplisit ketika pengguna memicu _refresh().
+
+Mengembalikan null menghilangkan konteks penyebab kegagalan jaringan (apakah server down 500, data tidak valid 400, atau sesi tidak sah 401). Dengan melempar ApiException yang membawa informasi statusCode dan pesan error dari server, lapisan UI dapat membedakan alur penanganan error—misalnya menghapus sesi lokal dan meminta login ulang secara otomatis saat menerima status 401 Unauthorized, serta menampilkan pesan error yang informatif di FutureBuilder atau SnackBar.
+
+3. Perbedaan Mekanisme: SessionAuthentication menyimpan status sesi pengguna di sisi server (database atau cache) dan mengandalkan cookie (sessionid) serta token CSRF yang dikirim otomatis oleh browser pada setiap permintaan. Sebaliknya, TokenAuthentication bersifat stateless di sisi sesi browser: klien mengirimkan kredensial sekali untuk memperoleh string token unik, lalu menyertakannya secara eksplisit pada header HTTP Authorization: Token <key> di setiap permintaan tanpa memerlukan cookie atau CSRF token.
+
+Alasan Penggunaan Keduanya: Aplikasi mobile (myportfolio_mobile) menggunakan TokenAuthentication karena lingkungan klien native tidak mengelola cookie dan CSRF secara otomatis seperti browser, serta membutuhkan token yang mudah disimpan secara persisten di penyimpanan lokal perangkat (SharedPreferences). Di sisi lain, SessionAuthentication tetap diaktifkan pada backend Django agar antarmuka web portofolio serta panel administrasi Django (/admin/) tetap dapat diakses dan digunakan melalui browser dengan mekanisme login berbasis sesi standar.
+
+4. Peran job CI/CD:
+Job build (menggunakan reusable workflow very_good_workflows) bertindak sebagai gerbang penjaminan kualitas kode (quality gate). Di balik layar, workflow ini menjalankan flutter pub get, membangkitkan kode jika dikonfigurasi, memeriksa format kode dengan dart format --output=none --set-exit-if-changed, menjalankan analisis statis dengan flutter analyze untuk memastikan tidak ada peringatan/error lint, serta mengeksekusi unit/widget test (flutter test) beserta pengecekan cakupan pengujian (code coverage).
+
+Job build_apk berjalan setelah job build lulus untuk mengompilasi aplikasi menjadi berkas distribusi Android (flutter build apk --release) dan mengunggahnya sebagai artefak app-release-apk ke GitHub Actions sehingga siap diunduh dan diuji pada perangkat fisik.
+
+Berkas *.g.dart adalah kode turunan (generated code) yang deterministik dari anotasi pada berkas model sumber (.dart). Mengecualikannya dari Git mencegah penggelembungan riwayat commit (diff noise) dan menghindari konflik penggabungan (merge conflict) yang sulit diselesaikan saat bekerja secara kolaboratif atau berpindah branch. Di lingkungan CI, berkas tersebut cukup dibangkitkan ulang secara otomatis sebelum tahap analisis dan build menggunakan perintah dart run build_runner build --delete-conflicting-outputs.
