@@ -32,12 +32,12 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'MyPortfolio',
         debugShowCheckedModeBanner: false,
-        
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        GlobalWidgetsLocalizations.delegate,
-        ...GlobalCupertinoLocalizations.delegates,
-      ],
+
+        localizationsDelegates: const [
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+          ...GlobalCupertinoLocalizations.delegates,
+        ],
         supportedLocales: const [Locale('en'), Locale('id')],
 
         theme: ThemeData(
